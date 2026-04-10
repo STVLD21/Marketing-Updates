@@ -1,0 +1,267 @@
+
+<style>
+.brief-header { padding: 1.5rem 0 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+.brief-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.brief-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 4px; }
+.brief-subtitle { font-size: 13px; color: var(--color-text-secondary); margin: 0; }
+.refresh-btn { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); font-size: 14px; cursor: pointer; transition: background 0.15s; }
+.refresh-btn:hover { background: var(--color-background-secondary); }
+.refresh-btn:active { transform: scale(0.98); }
+.refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.refresh-icon { font-size: 14px; display: inline-block; }
+.refresh-icon.spinning { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.filter-chip { padding: 4px 12px; border-radius: 999px; border: 0.5px solid var(--color-border-tertiary); background: transparent; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.filter-chip.active-SEO { background: #EAF3DE; color: #3B6D11; border-color: #97C459; }
+.filter-chip.active-KI { background: #E6F1FB; color: #185FA5; border-color: #85B7EB; }
+.filter-chip.active-SOCIAL { background: #FBEAF0; color: #993556; border-color: #ED93B1; }
+.filter-chip.active-MARKETING { background: #FAEEDA; color: #854F0B; border-color: #EF9F27; }
+.filter-chip.active-ALL { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+.topic-list { display: flex; flex-direction: column; gap: 10px; }
+.topic-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; display: flex; gap: 16px; align-items: flex-start; transition: border-color 0.15s; }
+.topic-card:hover { border-color: var(--color-border-secondary); }
+.rank { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); min-width: 24px; padding-top: 2px; }
+.topic-body { flex: 1; min-width: 0; }
+.topic-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.cat-badge { font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 999px; }
+.cat-SEO { background: #EAF3DE; color: #3B6D11; }
+.cat-KI { background: #E6F1FB; color: #185FA5; }
+.cat-SOCIAL { background: #FBEAF0; color: #993556; }
+.cat-MARKETING { background: #FAEEDA; color: #854F0B; }
+.impact-dot { width: 7px; height: 7px; border-radius: 50%; margin-left: auto; flex-shrink: 0; }
+.impact-hoch { background: #E24B4A; }
+.impact-mittel { background: #EF9F27; }
+.impact-niedrig { background: #888780; }
+.topic-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 6px; line-height: 1.4; }
+.topic-summary { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin: 0 0 8px; }
+.topic-source { font-size: 11px; color: var(--color-text-tertiary); }
+.empty-state { padding: 3rem 1rem; text-align: center; }
+.empty-icon { font-size: 32px; margin-bottom: 1rem; }
+.empty-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 6px; }
+.empty-desc { font-size: 14px; color: var(--color-text-secondary); margin: 0 0 1.5rem; }
+.loading-state { padding: 2rem 1rem; }
+.skeleton { background: var(--color-background-secondary); border-radius: var(--border-radius-md); animation: pulse 1.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+.skel-card { height: 88px; margin-bottom: 10px; border-radius: var(--border-radius-lg); }
+.loading-label { text-align: center; font-size: 13px; color: var(--color-text-secondary); margin-top: 1rem; }
+.stats-bar { display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.stat-pill { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 8px 12px; font-size: 12px; color: var(--color-text-secondary); }
+.stat-pill strong { color: var(--color-text-primary); font-weight: 500; }
+.error-box { background: #FCEBEB; border: 0.5px solid #F09595; border-radius: var(--border-radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; font-size: 14px; color: #791F1F; }
+.timestamp { font-size: 12px; color: var(--color-text-tertiary); margin-top: 1.5rem; padding-top: 1rem; border-top: 0.5px solid var(--color-border-tertiary); text-align: right; }
+.legend { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 11px; color: var(--color-text-tertiary); }
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+</style>
+
+<div class="brief-header">
+  <div class="brief-meta">
+    <div>
+      <p class="brief-title">Marketing Briefing</p>
+      <p class="brief-subtitle" id="dateLabel">Lade aktuelles Datum...</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#E24B4A"></span>Hoch</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#EF9F27"></span>Mittel</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#888780"></span>Niedrig</span>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="fetchBriefing()">
+        <span class="refresh-icon" id="refreshIcon">&#8635;</span>
+        <span id="refreshLabel">Aktualisieren</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar" id="filterBar" style="display:none;">
+  <button class="filter-chip active-ALL" data-cat="ALL" onclick="filterTopics('ALL')">Alle (10)</button>
+  <button class="filter-chip" data-cat="SEO" onclick="filterTopics('SEO')">SEO & Google</button>
+  <button class="filter-chip" data-cat="KI" onclick="filterTopics('KI')">KI & Marketing</button>
+  <button class="filter-chip" data-cat="SOCIAL" onclick="filterTopics('SOCIAL')">Social Media</button>
+  <button class="filter-chip" data-cat="MARKETING" onclick="filterTopics('MARKETING')">Digital Marketing</button>
+</div>
+
+<div id="statsBar" class="stats-bar" style="display:none;"></div>
+<div id="errorBox" style="display:none;" class="error-box"></div>
+<div id="content">
+  <div class="empty-state">
+    <div class="empty-icon">&#128240;</div>
+    <p class="empty-title">Bereit für dein tägliches Briefing</p>
+    <p class="empty-desc">Klick auf "Aktualisieren" um die 10 wichtigsten<br>Marketing-Neuigkeiten der letzten 24 Stunden zu laden.</p>
+    <button class="refresh-btn" onclick="fetchBriefing()" style="margin:0 auto;">
+      <span>&#8635;</span> Jetzt laden
+    </button>
+  </div>
+</div>
+<div id="timestamp" class="timestamp" style="display:none;"></div>
+
+<script>
+let allTopics = [];
+let activeFilter = 'ALL';
+
+const catLabels = { SEO: 'SEO & Google', KI: 'KI & Marketing', SOCIAL: 'Social Media', MARKETING: 'Digital Marketing' };
+
+function setDate() {
+  const now = new Date();
+  const label = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('dateLabel').textContent = label;
+}
+setDate();
+
+function setLoading(on, step) {
+  const btn = document.getElementById('refreshBtn');
+  const icon = document.getElementById('refreshIcon');
+  const lbl = document.getElementById('refreshLabel');
+  btn.disabled = on;
+  if (on) {
+    icon.classList.add('spinning');
+    lbl.textContent = step || 'Lädt...';
+  } else {
+    icon.classList.remove('spinning');
+    lbl.textContent = 'Aktualisieren';
+  }
+}
+
+function showLoading() {
+  document.getElementById('filterBar').style.display = 'none';
+  document.getElementById('statsBar').style.display = 'none';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('timestamp').style.display = 'none';
+  let html = '<div class="loading-state">';
+  for (let i = 0; i < 5; i++) html += '<div class="skeleton skel-card"></div>';
+  html += '<p class="loading-label">Durchsuche aktuelle Quellen und analysiere...</p></div>';
+  document.getElementById('content').innerHTML = html;
+}
+
+function renderTopics(topics) {
+  const filtered = activeFilter === 'ALL' ? topics : topics.filter(t => t.category === activeFilter);
+  if (!filtered.length) {
+    document.getElementById('content').innerHTML = '<div class="empty-state"><p class="empty-title">Keine Themen in dieser Kategorie</p></div>';
+    return;
+  }
+  let html = '<div class="topic-list">';
+  filtered.forEach((t, i) => {
+    const rank = String(topics.indexOf(t) + 1).padStart(2, '0');
+    const cat = t.category || 'MARKETING';
+    const impact = t.impact || 'mittel';
+    html += `<div class="topic-card">
+      <span class="rank">${rank}</span>
+      <div class="topic-body">
+        <div class="topic-top">
+          <span class="cat-badge cat-${cat}">${catLabels[cat] || cat}</span>
+          <span class="impact-dot impact-${impact}" title="Relevanz: ${impact}"></span>
+        </div>
+        <p class="topic-title">${t.title || ''}</p>
+        <p class="topic-summary">${t.summary || ''}</p>
+        <span class="topic-source">Quelle: ${t.source || 'unbekannt'}</span>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('content').innerHTML = html;
+}
+
+function updateFilterBar(topics) {
+  const counts = { ALL: topics.length, SEO: 0, KI: 0, SOCIAL: 0, MARKETING: 0 };
+  topics.forEach(t => { if (counts[t.category] !== undefined) counts[t.category]++; });
+  const bar = document.getElementById('filterBar');
+  bar.querySelectorAll('.filter-chip').forEach(btn => {
+    const cat = btn.dataset.cat;
+    btn.className = 'filter-chip' + (cat === activeFilter ? ' active-' + cat : '');
+    if (cat === 'ALL') btn.textContent = `Alle (${counts.ALL})`;
+    else btn.textContent = `${catLabels[cat]} (${counts[cat]})`;
+  });
+  bar.style.display = 'flex';
+}
+
+function updateStats(topics) {
+  const high = topics.filter(t => t.impact === 'hoch').length;
+  const cats = [...new Set(topics.map(t => t.category))].length;
+  const bar = document.getElementById('statsBar');
+  bar.innerHTML = `
+    <div class="stat-pill"><strong>${topics.length}</strong> Themen heute</div>
+    <div class="stat-pill"><strong>${high}</strong> mit hoher Relevanz</div>
+    <div class="stat-pill"><strong>${cats}</strong> Kategorien</div>`;
+  bar.style.display = 'flex';
+}
+
+function filterTopics(cat) {
+  activeFilter = cat;
+  updateFilterBar(allTopics);
+  renderTopics(allTopics);
+}
+
+async function fetchBriefing() {
+  setLoading(true, 'Suche läuft...');
+  showLoading();
+  document.getElementById('errorBox').style.display = 'none';
+
+  const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        system: `Du bist ein Marketing Intelligence Analyst für eine deutsche Marketing-Agentur. Heute ist ${today}.
+
+Finde die 10 wichtigsten und aktuellsten Neuigkeiten und Entwicklungen der letzten 24 Stunden aus:
+1. SEO & Google Updates (category: "SEO")
+2. KI & Marketing News (category: "KI")
+3. Social Media Trends (category: "SOCIAL")
+4. Allgemeine Digital Marketing News (category: "MARKETING")
+
+Führe mehrere Web-Suchen durch um wirklich aktuelle Infos zu bekommen. Suche auf Deutsch und Englisch.
+
+Antworte AUSSCHLIESSLICH mit einem JSON-Array. Kein Text davor oder danach, keine Backticks, kein Markdown.
+
+[
+  {
+    "rank": 1,
+    "title": "Titel auf Deutsch (max 80 Zeichen)",
+    "summary": "2-3 präzise Sätze auf Deutsch. Was ist passiert? Was bedeutet das konkret für Marketing-Agenturen und ihre Kunden?",
+    "category": "SEO" oder "KI" oder "SOCIAL" oder "MARKETING",
+    "impact": "hoch" oder "mittel" oder "niedrig",
+    "source": "Name der Quelle"
+  }
+]
+
+Sortiere nach Relevanz. Sei konkret, nenne Zahlen und Fakten.`,
+        messages: [{ role: 'user', content: 'Führe die Web-Suchen durch und gib mir die 10 wichtigsten Marketing-Neuigkeiten der letzten 24 Stunden als JSON zurück.' }]
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const texts = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    const match = texts.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('Kein gültiges Ergebnis erhalten. Bitte erneut versuchen.');
+
+    allTopics = JSON.parse(match[0]);
+    if (!allTopics.length) throw new Error('Keine Themen gefunden.');
+
+    activeFilter = 'ALL';
+    updateFilterBar(allTopics);
+    updateStats(allTopics);
+    renderTopics(allTopics);
+
+    const ts = document.getElementById('timestamp');
+    ts.textContent = 'Zuletzt aktualisiert: ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+    ts.style.display = 'block';
+
+  } catch (err) {
+    const box = document.getElementById('errorBox');
+    box.textContent = 'Fehler: ' + err.message;
+    box.style.display = 'block';
+    document.getElementById('content').innerHTML = '<div class="empty-state"><p class="empty-title">Erneut versuchen</p></div>';
+  } finally {
+    setLoading(false);
+  }
+}
+</script>
